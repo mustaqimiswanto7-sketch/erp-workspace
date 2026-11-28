@@ -474,3 +474,527 @@
     </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROPI & Office Hand - Unified ERP Workspace</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-sidebar: #1e293b;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --border: #334155;
+            --badge-posnext: #8b5cf6;
+            --badge-erpnext: #10b981;
+            --badge-gudang: #f59e0b;
+            --badge-ropipos: #ec4899;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-sub {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            margin: 16px 0 8px 12px;
+            font-weight: 600;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--bg-hover);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .count-pill {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 32px;
+            max-width: 1400px;
+        }
+
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+        }
+
+        .date-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .date-controls input[type="date"] {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color-scheme: dark;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-action {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .btn-action:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .system-section {
+            margin-bottom: 36px;
+        }
+
+        .system-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .system-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .bg-posnext { background-color: var(--badge-posnext); }
+        .bg-erpnext { background-color: var(--badge-erpnext); }
+        .bg-gudang { background-color: var(--badge-gudang); }
+        .bg-ropipos { background-color: var(--badge-ropipos); }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        .card-category {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            color: var(--text-primary);
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .open-link {
+            text-decoration: none;
+            background-color: var(--accent);
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 7px 14px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .open-link:hover {
+            background-color: var(--accent-hover);
+            color: #fff;
+        }
+
+        .pin-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 4px;
+        }
+
+        .pin-btn.pinned {
+            color: #fbbf24;
+        }
+
+        .date-note {
+            font-size: 0.72rem;
+            color: #38bdf8;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">⚡ ERP Workspace</div>
+        <div class="brand-sub">PT. Juara Roti Indonesia • Unified Portal</div>
+
+        <div class="nav-label">Filter Tampilan</div>
+        <button class="nav-btn active" onclick="filterSystem('ALL', this)">
+            <span>Semua Menu</span>
+            <span class="count-pill" id="count-all">0</span>
+        </button>
+        <button class="nav-btn" onclick="filterSystem('PINNED', this)">
+            <span>⭐ Menu Favorit (Pin)</span>
+            <span class="count-pill" id="count-pinned">0</span>
+        </button>
+
+        <div class="nav-label">Sistem ERP</div>
+        <button class="nav-btn" onclick="filterSystem('POSNext', this)">
+            <span>POSNext (Office Hand)</span>
+            <span class="count-pill">10</span>
+        </button>
+        <button class="nav-btn" onclick="filterSystem('ERPNext', this)">
+            <span>ERPNext (Office Hand)</span>
+            <span class="count-pill">5</span>
+        </button>
+        <button class="nav-btn" onclick="filterSystem('GUDANGAPP', this)">
+            <span>GudangApp</span>
+            <span class="count-pill">1</span>
+        </button>
+        <button class="nav-btn" onclick="filterSystem('ROPI POS', this)">
+            <span>ROPI POS</span>
+            <span class="count-pill">10</span>
+        </button>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Cari menu cepat... (tekan /)" onkeyup="renderWorkspace()">
+            </div>
+
+            <div class="date-controls" title="Otomatis mengikuti tanggal hari ini, bisa diubah manual">
+                <span>📅 Laporan:</span>
+                <input type="date" id="fromDate" onchange="renderWorkspace()">
+                <span>s/d</span>
+                <input type="date" id="toDate" onchange="renderWorkspace()">
+                <button class="btn-action" style="padding: 4px 8px; font-size: 0.75rem;" onclick="resetDatesToToday()">Hari Ini</button>
+            </div>
+
+            <div class="quick-actions">
+                <button class="btn-action" onclick="openAllPinned()">🚀 Buka Semua Favorit</button>
+            </div>
+        </div>
+
+        <div id="workspaceContainer"></div>
+    </main>
+
+    <script>
+        function formatDateLocal(dateObj) {
+            const year = dateObj.getFullYear();
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function resetDatesToToday() {
+            const today = new Date();
+            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            document.getElementById('fromDate').value = formatDateLocal(firstDayOfMonth);
+            document.getElementById('toDate').value = formatDateLocal(today);
+            renderWorkspace();
+        }
+
+        const menuData = [
+            // POSNext = Office Hand
+            { id: 'pn-1', system: 'POSNext', badge: 'bg-posnext', category: 'Overview > Sales Report', title: 'Product Sales Report', baseUrl: 'https://ropi.co.id/desk/posnext/query-report/POS%20Product%20Sales%20Report', hasDateParam: true },
+            { id: 'pn-2', system: 'POSNext', badge: 'bg-posnext', category: 'Stock & Purchasing > Stock', title: 'Item', url: 'https://ropi.co.id/desk/stock-and-purchasing/item' },
+            { id: 'pn-3', system: 'POSNext', badge: 'bg-posnext', category: 'Stock & Purchasing > Stock', title: 'Stock Reconciliation', url: 'https://ropi.co.id/desk/stock-and-purchasing/stock-reconciliation' },
+            { id: 'pn-4', system: 'POSNext', badge: 'bg-posnext', category: 'Stock & Purchasing', title: 'Purchase Order', url: 'https://ropi.co.id/desk/stock-and-purchasing/purchase-order' },
+            { id: 'pn-5', system: 'POSNext', badge: 'bg-posnext', category: 'Stock & Purchasing', title: 'Purchase Receipt', url: 'https://ropi.co.id/desk/stock-and-purchasing/purchase-receipt' },
+            { id: 'pn-6', system: 'POSNext', badge: 'bg-posnext', category: 'Production', title: 'Production Recipe', url: 'https://ropi.co.id/desk/pos-production/pos-production-recipe' },
+            { id: 'pn-7', system: 'POSNext', badge: 'bg-posnext', category: 'Production', title: 'Production Log', url: 'https://ropi.co.id/desk/pos-production/pos-production-log' },
+            { id: 'pn-8', system: 'POSNext', badge: 'bg-posnext', category: 'Reject', title: 'Reject Request', url: 'https://ropi.co.id/desk/reject/pos-reject-request' },
+            { id: 'pn-9', system: 'POSNext', badge: 'bg-posnext', category: 'Reject', title: 'Reject Gallery', url: 'https://ropi.co.id/desk/reject/reject-gallery' },
+            { id: 'pn-10', system: 'POSNext', badge: 'bg-posnext', category: 'Reject', title: 'Reject Report', baseUrl: 'https://ropi.co.id/desk/reject/query-report/POS%20Reject%20Report', extraParams: '&view=Per+Request', hasDateParam: true },
+
+            // ERPNext = Office Hand
+            { id: 'en-1', system: 'ERPNext', badge: 'bg-erpnext', category: 'Stock', title: 'Stock Reconciliation (ERPNext)', url: 'https://ropi.co.id/desk/stock/stock-reconciliation' },
+            { id: 'en-2', system: 'ERPNext', badge: 'bg-erpnext', category: 'Stock', title: 'Purchase Receipt (ERPNext)', url: 'https://ropi.co.id/desk/stock/purchase-receipt' },
+            { id: 'en-3', system: 'ERPNext', badge: 'bg-erpnext', category: 'Stock', title: 'Delivery Note (Juara Roti)', url: 'https://ropi.co.id/desk/stock/delivery-note?customer=PT.+JUARA+ROTI+INDONESIA&_assign=%5B%22like%22%2C%22%25daffahanifafhh%40gmail.com%25%22%5D' },
+            { id: 'en-4', system: 'ERPNext', badge: 'bg-erpnext', category: 'Stock > Reports', title: 'Stock Ledger', baseUrl: 'https://ropi.co.id/desk/stock/query-report/Stock%20Ledger?company=PT.+JUARA+ROTI+INDONESIA', extraParams: '&valuation_field_type=Currency', hasDateParam: true },
+            { id: 'en-5', system: 'ERPNext', badge: 'bg-erpnext', category: 'Stock > Reports', title: 'Stock Balance', baseUrl: 'https://ropi.co.id/desk/stock/query-report/Stock%20Balance', extraParams: '&valuation_field_type=Currency&include_zero_stock_items=1', hasDateParam: true },
+
+            // GUDANGAPP = Office Hand
+            { id: 'ga-1', system: 'GUDANGAPP', badge: 'bg-gudang', category: 'Office Hand', title: 'Inventory Report', url: 'https://ropi.co.id/gudang/inventory' },
+
+            // ROPI POS
+            { id: 'rp-1', system: 'ROPI POS', badge: 'bg-ropipos', category: 'Manajemen > Penjualan', title: 'Kode Refund', url: 'https://ropi.co.id/pos/refund-code' },
+            { id: 'rp-2', system: 'ROPI POS', badge: 'bg-ropipos', category: 'Manajemen > Laporan', title: 'Laporan Inventaris', url: 'https://ropi.co.id/pos/report-inventory' },
+            { id: 'rp-3', system: 'ROPI POS', badge: 'bg-ropipos', category: 'Manajemen > Laporan', title: 'Prediksi Stok', url: 'https://ropi.co.id/pos/report-forecast' },
+            { id: 'rp-4', system: 'ROPI POS', badge: 'bg-ropipos', category: 'Manajemen > Barang & Operasional', title: 'Produk', url: 'https://ropi.co.id/pos/products' },
+            { id: 'rp-5', system: 'ROPI POS', badge: 'bg-ropipos', category: 'Manajemen > Barang & Operasional', title: 'Stock Opname', url: 'https://ropi.co.id/pos/stock-opname' },
+            { id: 'rp-6', system: 'ROPI POS', badge: 'bg-ropipos', category: 'Manajemen > Barang & Operasional', title: 'Produksi', url: 'https://ropi.co.id/pos/production' },
+            { id: 'rp-7', system: 'ROPI POS', badge: 'bg-ropipos', category: 'Manajemen > Barang & Operasional', title: 'Permintaan Reject', url: 'https://ropi.co.id/pos/reject-request' },
+            { id: 'rp-8', system: 'ROPI POS', badge: 'bg-ropipos', category: 'Manajemen > Jual-Beli Outlet', title: 'Permintaan & Penerimaan', url: 'https://ropi.co.id/pos/transfer-request' },
+            { id: 'rp-9', system: 'ROPI POS', badge: 'bg-ropipos', category: 'Manajemen > Jual-Beli Outlet', title: 'Pengiriman', url: 'https://ropi.co.id/pos/transfer-shipment' },
+            { id: 'rp-10', system: 'ROPI POS', badge: 'bg-ropipos', category: 'Manajemen > Beli Lokal', title: 'Pengeluaran', url: 'https://ropi.co.id/pos/spend' }
+        ];
+
+        function buildDynamicUrl(item) {
+            if (!item.hasDateParam) return item.url;
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
+            const separator = item.baseUrl.includes('?') ? '&' : '?';
+            return `${item.baseUrl}${separator}from_date=${fromDate}&to_date=${toDate}${item.extraParams || ''}`;
+        }
+
+        let currentFilter = 'ALL';
+        let pinnedIds = JSON.parse(localStorage.getItem('erp_pinned_menus')) || ['pn-3', 'en-1', 'rp-5', 'ga-1'];
+
+        function togglePin(id) {
+            if (pinnedIds.includes(id)) {
+                pinnedIds = pinnedIds.filter(item => item !== id);
+            } else {
+                pinnedIds.push(id);
+            }
+            localStorage.setItem('erp_pinned_menus', JSON.stringify(pinnedIds));
+            renderWorkspace();
+        }
+
+        function filterSystem(sys, btnElement) {
+            currentFilter = sys;
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+            renderWorkspace();
+        }
+
+        function openAllPinned() {
+            const pinnedItems = menuData.filter(item => pinnedIds.includes(item.id));
+            if (pinnedItems.length === 0) {
+                alert('Belum ada menu yang di-pin! Klik ikon bintang (★) pada kartu menu untuk menjadikannya favorit.');
+                return;
+            }
+            if (confirm(`Buka ${pinnedItems.length} tab menu favorit sekaligus?`)) {
+                pinnedItems.forEach(item => window.open(buildDynamicUrl(item), '_blank'));
+            }
+        }
+
+        function renderWorkspace() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
+            const container = document.getElementById('workspaceContainer');
+            container.innerHTML = '';
+
+            document.getElementById('count-all').textContent = menuData.length;
+            document.getElementById('count-pinned').textContent = pinnedIds.length;
+
+            const filtered = menuData.filter(item => {
+                const matchesSearch = item.title.toLowerCase().includes(query) || 
+                                      item.category.toLowerCase().includes(query) || 
+                                      item.system.toLowerCase().includes(query);
+                if (!matchesSearch) return false;
+                if (currentFilter === 'ALL') return true;
+                if (currentFilter === 'PINNED') return pinnedIds.includes(item.id);
+                return item.system === currentFilter;
+            });
+
+            const systems = ['POSNext', 'ERPNext', 'GUDANGAPP', 'ROPI POS'];
+
+            systems.forEach(sys => {
+                const sysItems = filtered.filter(item => item.system === sys);
+                if (sysItems.length === 0) return;
+
+                const section = document.createElement('section');
+                section.className = 'system-section';
+
+                section.innerHTML = `
+                    <div class="system-header">
+                        <span class="system-badge ${sysItems[0].badge}">${sys}</span>
+                        <h2>${sys}</h2>
+                    </div>
+                    <div class="cards-grid">
+                        ${sysItems.map(item => {
+                            const isPinned = pinnedIds.includes(item.id);
+                            const finalUrl = buildDynamicUrl(item);
+                            return `
+                                <div class="card">
+                                    <div>
+                                        <div class="card-category">${item.category}</div>
+                                        <div class="card-title">${item.title}</div>
+                                        ${item.hasDateParam ? `<div class="date-note">📅 ${fromDate} s/d ${toDate}</div>` : ''}
+                                    </div>
+                                    <div class="card-footer">
+                                        <a href="${finalUrl}" target="_blank" rel="noopener noreferrer" class="open-link">Buka Menu ↗</a>
+                                        <button class="pin-btn ${isPinned ? 'pinned' : ''}" onclick="togglePin('${item.id}')" title="Pin ke Favorit">
+                                            ${isPinned ? '★' : '☆'}
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                container.appendChild(section);
+            });
+
+            if (container.innerHTML === '') {
+                container.innerHTML = '<p style="color: var(--text-secondary);">Tidak ada menu yang cocok dengan pencarian Anda.</p>';
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        });
+
+        resetDatesToToday();
+    </script>
+</body>
+</html>
