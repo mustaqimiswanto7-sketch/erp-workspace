@@ -998,3 +998,1105 @@
     </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Workspace · PT Juara Roti Indonesia</title>
+    <meta name="description" content="Portal akses cepat ke POSNext, ERPNext, GudangApp, dan ROPI POS.">
+    <style>
+        /* ============ Design tokens ============ */
+        :root {
+            color-scheme: light;
+            --bg: #f3f4f7;
+            --surface: #ffffff;
+            --surface-2: #f8f9fb;
+            --ink: #18212f;
+            --ink-2: #4b5768;
+            --ink-3: #7a8596;
+            --line: #e1e5ec;
+            --line-strong: #cdd3dd;
+            --accent: #2447c8;
+            --accent-ink: #ffffff;
+            --accent-soft: #e8edfc;
+            --focus: #2447c8;
+            --warn-bg: #fff6e0;
+            --warn-ink: #7a5200;
+            --shadow: 0 1px 2px rgba(20, 30, 50, .06), 0 4px 14px rgba(20, 30, 50, .05);
+
+            --sys-posnext: #7c4dd6;
+            --sys-erpnext: #14866d;
+            --sys-gudang: #c47a06;
+            --sys-ropipos: #cf3f73;
+
+            --sidebar-w: 264px;
+            --radius: 10px;
+            --font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #0e131b;
+            --surface: #161d28;
+            --surface-2: #1b2331;
+            --ink: #e8edf5;
+            --ink-2: #aab4c3;
+            --ink-3: #7f8a9b;
+            --line: #263041;
+            --line-strong: #34415a;
+            --accent: #7d9bff;
+            --accent-ink: #0e131b;
+            --accent-soft: #1d2842;
+            --focus: #9db3ff;
+            --warn-bg: #3a2f12;
+            --warn-ink: #f2cf7d;
+            --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .25);
+
+            --sys-posnext: #a98af0;
+            --sys-erpnext: #3fc2a2;
+            --sys-gudang: #e8a63c;
+            --sys-ropipos: #ee7aa2;
+        }
+
+        /* ============ Base ============ */
+        *, *::before, *::after { box-sizing: border-box; }
+        * { margin: 0; padding: 0; }
+        html { -webkit-text-size-adjust: 100%; }
+
+        body {
+            font-family: var(--font);
+            font-size: 15px;
+            line-height: 1.5;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input { font: inherit; color: inherit; }
+        button { cursor: pointer; }
+        a { color: inherit; }
+
+        :focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: 2px;
+        }
+
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; overflow: hidden;
+            clip: rect(0 0 0 0); white-space: nowrap;
+        }
+
+        .icon { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* ============ Layout ============ */
+        .app { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--line);
+            position: fixed;
+            inset: 0 auto 0 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 40;
+        }
+
+        .main {
+            flex: 1;
+            margin-left: var(--sidebar-w);
+            min-width: 0;
+            padding: 28px 36px 56px;
+        }
+
+        .main-inner { max-width: 1240px; margin: 0 auto; }
+
+        /* ============ Sidebar ============ */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand-mark {
+            width: 36px; height: 36px;
+            border-radius: 9px;
+            background: var(--accent);
+            color: var(--accent-ink);
+            display: grid; place-items: center;
+            font-weight: 700; font-size: 15px; letter-spacing: -.02em;
+            flex: none;
+        }
+
+        .brand-name { font-weight: 650; font-size: 15px; line-height: 1.2; }
+        .brand-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+        .nav { flex: 1; overflow-y: auto; padding: 14px 12px; }
+
+        .nav-group + .nav-group { margin-top: 18px; }
+
+        .nav-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-3);
+            padding: 0 10px 6px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--ink-2);
+            text-align: left;
+            font-size: 14px;
+            transition: background .12s, color .12s;
+        }
+
+        .nav-btn:hover { background: var(--surface-2); color: var(--ink); }
+
+        .nav-btn[aria-current="true"] {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .nav-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+        .nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .nav-count {
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink-3);
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            padding: 0 7px;
+            border-radius: 999px;
+            min-width: 26px;
+            text-align: center;
+        }
+
+        .nav-btn[aria-current="true"] .nav-count {
+            background: var(--surface);
+            border-color: transparent;
+            color: var(--accent);
+        }
+
+        .sidebar-foot {
+            padding: 12px;
+            border-top: 1px solid var(--line);
+        }
+
+        .theme-btn {
+            width: 100%;
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--ink-2);
+            font-size: 13px;
+        }
+        .theme-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+
+        /* ============ Page header ============ */
+        .page-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px 24px;
+            margin-bottom: 20px;
+        }
+
+        .page-title { font-size: 24px; font-weight: 650; letter-spacing: -.015em; line-height: 1.2; }
+        .page-desc { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
+
+        .menu-toggle {
+            display: none;
+            align-items: center; justify-content: center;
+            width: 40px; height: 40px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--ink);
+            flex: none;
+        }
+
+        .head-left { display: flex; align-items: center; gap: 12px; }
+
+        /* ============ Toolbar ============ */
+        .toolbar {
+            display: grid;
+            grid-template-columns: minmax(260px, 1fr) auto;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .search {
+            position: relative;
+        }
+
+        .search .icon {
+            position: absolute; left: 13px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink-3);
+            pointer-events: none;
+        }
+
+        .search input {
+            width: 100%;
+            height: 44px;
+            padding: 0 54px 0 40px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+            font-size: 14.5px;
+            outline: none;
+            transition: border-color .12s, box-shadow .12s;
+        }
+
+        .search input::placeholder { color: var(--ink-3); }
+
+        .search input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .kbd {
+            position: absolute; right: 12px; top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: var(--ink-3);
+            border: 1px solid var(--line-strong);
+            border-bottom-width: 2px;
+            border-radius: 5px;
+            padding: 0 6px;
+            background: var(--surface-2);
+            pointer-events: none;
+        }
+
+        .toolbar-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+        .date-panel {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 10px;
+            min-height: 44px;
+            padding: 5px 8px 5px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+
+        .date-panel .label {
+            display: flex; align-items: center; gap: 7px;
+            font-size: 13px; font-weight: 600; color: var(--ink-2);
+        }
+
+        .date-panel input[type="date"] {
+            height: 32px;
+            padding: 0 8px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: var(--surface-2);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .date-panel input[type="date"]:focus { border-color: var(--accent); }
+
+        .date-sep { color: var(--ink-3); font-size: 13px; }
+
+        .chip-row { display: flex; gap: 4px; margin-left: 2px; }
+
+        .chip {
+            height: 28px;
+            padding: 0 10px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: var(--surface-2);
+            color: var(--ink-2);
+            font-size: 12.5px;
+        }
+        .chip:hover { border-color: var(--line-strong); color: var(--ink); }
+
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 8px;
+            height: 44px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: var(--radius);
+            background: var(--accent);
+            color: var(--accent-ink);
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: filter .12s;
+        }
+        .btn-primary:hover { filter: brightness(1.08); }
+
+        /* ============ Sections & cards ============ */
+        .section { margin-bottom: 34px; }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .section-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+        .section-title { font-size: 16px; font-weight: 650; }
+        .section-note { font-size: 13px; color: var(--ink-3); }
+
+        .section-count {
+            margin-left: auto;
+            font-size: 12.5px;
+            color: var(--ink-3);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+            gap: 12px;
+        }
+
+        .card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-height: 96px;
+            padding: 14px 16px 14px 18px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            transition: border-color .12s, box-shadow .12s;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute; left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: var(--sys);
+        }
+
+        .card:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+        .card:focus-within { border-color: var(--accent); }
+
+        .card-category {
+            font-size: 12px;
+            color: var(--ink-3);
+            padding-right: 34px;
+            line-height: 1.4;
+        }
+
+        .card-link {
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            line-height: 1.35;
+            color: var(--ink);
+            padding-right: 34px;
+        }
+
+        /* Seluruh kartu bisa diklik */
+        .card-link::after { content: ""; position: absolute; inset: 0; }
+        .card-link:focus-visible { outline: none; }
+        .card:has(.card-link:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+        .card-meta {
+            margin-top: auto;
+            padding-top: 8px;
+            display: flex; align-items: center; gap: 6px;
+            font-size: 12px;
+            color: var(--ink-2);
+        }
+
+        .card-meta .icon { width: 14px; height: 14px; color: var(--ink-3); }
+
+        .card-open {
+            position: absolute; right: 14px; bottom: 13px;
+            color: var(--ink-3);
+            opacity: 0;
+            transition: opacity .12s;
+        }
+        .card:hover .card-open, .card:focus-within .card-open { opacity: 1; }
+
+        .pin-btn {
+            position: absolute; top: 8px; right: 8px;
+            z-index: 2;
+            width: 30px; height: 30px;
+            display: grid; place-items: center;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--ink-3);
+        }
+        .pin-btn:hover { background: var(--surface-2); color: var(--ink); }
+        .pin-btn[aria-pressed="true"] { color: #d99a00; }
+        .pin-btn[aria-pressed="true"] .icon { fill: currentColor; }
+        .pin-btn .icon { width: 17px; height: 17px; }
+
+        /* ============ Empty state ============ */
+        .empty {
+            display: grid; justify-items: center; gap: 6px;
+            text-align: center;
+            padding: 56px 20px;
+            background: var(--surface);
+            border: 1px dashed var(--line-strong);
+            border-radius: 12px;
+            color: var(--ink-2);
+        }
+        .empty .icon { width: 28px; height: 28px; color: var(--ink-3); margin-bottom: 4px; }
+        .empty strong { color: var(--ink); font-size: 15px; }
+        .empty span { font-size: 13.5px; max-width: 420px; }
+        .empty button {
+            margin-top: 10px;
+            height: 36px; padding: 0 14px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            background: var(--surface);
+            font-size: 13.5px;
+        }
+        .empty button:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ============ Dialog & toast ============ */
+        dialog {
+            margin: auto;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--surface);
+            color: var(--ink);
+            width: min(440px, calc(100vw - 32px));
+            padding: 0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+        }
+        dialog::backdrop { background: rgba(10, 15, 25, .5); }
+
+        .dialog-body { padding: 22px 22px 6px; }
+        .dialog-body h2 { font-size: 17px; font-weight: 650; margin-bottom: 6px; }
+        .dialog-body p { font-size: 14px; color: var(--ink-2); }
+
+        .dialog-list {
+            margin: 14px 0 0;
+            padding: 0;
+            list-style: none;
+            max-height: 180px;
+            overflow-y: auto;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: var(--surface-2);
+        }
+        .dialog-list li {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 12px;
+            font-size: 13.5px;
+        }
+        .dialog-list li + li { border-top: 1px solid var(--line); }
+
+        .dialog-hint {
+            margin: 14px 22px 0;
+            padding: 9px 12px;
+            border-radius: 8px;
+            background: var(--warn-bg);
+            color: var(--warn-ink);
+            font-size: 12.5px;
+        }
+
+        .dialog-actions {
+            display: flex; justify-content: flex-end; gap: 10px;
+            padding: 18px 22px 20px;
+        }
+
+        .btn-ghost {
+            height: 38px; padding: 0 14px;
+            border: 1px solid var(--line-strong);
+            border-radius: 9px;
+            background: var(--surface);
+            font-size: 14px;
+        }
+        .btn-ghost:hover { background: var(--surface-2); }
+
+        .dialog-actions .btn-primary { height: 38px; font-size: 14px; }
+
+        .toast {
+            position: fixed;
+            left: 50%; bottom: 24px;
+            transform: translate(-50%, 20px);
+            background: var(--ink);
+            color: var(--bg);
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .18s, transform .18s;
+            z-index: 100;
+            max-width: calc(100vw - 32px);
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        .scrim {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(10, 15, 25, .5);
+            z-index: 35;
+        }
+
+        /* ============ Responsive ============ */
+        @media (max-width: 1100px) {
+            .toolbar { grid-template-columns: 1fr; }
+            .toolbar-actions { justify-content: flex-start; }
+        }
+
+        @media (max-width: 860px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform .2s ease;
+                box-shadow: none;
+            }
+            body.nav-open .sidebar { transform: none; box-shadow: var(--shadow); }
+            body.nav-open .scrim { display: block; }
+            .main { margin-left: 0; padding: 18px 16px 48px; }
+            .menu-toggle { display: inline-flex; }
+            .page-title { font-size: 21px; }
+            .grid { grid-template-columns: 1fr; }
+            .card-open { opacity: 1; }
+            .btn-primary { width: 100%; justify-content: center; }
+            .toolbar-actions { flex-direction: column; align-items: stretch; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SVG icon sprite -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+            <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+            <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+            <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+            <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+            <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+            <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+            <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+            <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2M14 4c3-1.5 6-1.2 6-1.2s.3 3-1.2 6L13 14.5 9.5 11z"/><path d="M9.5 11H5l2-3.5h4M13 14.5V19l3.5-2 .5-4"/></symbol>
+        </defs>
+    </svg>
+
+    <div class="app">
+        <!-- ===== Sidebar ===== -->
+        <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">JR</div>
+                <div>
+                    <div class="brand-name">ERP Workspace</div>
+                    <div class="brand-sub">PT Juara Roti Indonesia</div>
+                </div>
+            </div>
+
+            <nav class="nav" id="nav"></nav>
+
+            <div class="sidebar-foot">
+                <button class="theme-btn" id="themeBtn" type="button">
+                    <svg class="icon" id="themeIcon"><use href="#i-moon"/></svg>
+                    <span id="themeLabel">Mode gelap</span>
+                </button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <!-- ===== Main ===== -->
+        <main class="main">
+            <div class="main-inner">
+                <header class="page-head">
+                    <div class="head-left">
+                        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu navigasi" aria-controls="sidebar">
+                            <svg class="icon"><use href="#i-menu"/></svg>
+                        </button>
+                        <div>
+                            <h1 class="page-title" id="pageTitle">Semua menu</h1>
+                            <p class="page-desc" id="pageDesc">Akses cepat ke seluruh sistem operasional.</p>
+                        </div>
+                    </div>
+                </header>
+
+                <section class="toolbar" aria-label="Pencarian dan filter">
+                    <div class="search">
+                        <svg class="icon"><use href="#i-search"/></svg>
+                        <label class="sr-only" for="searchInput">Cari menu</label>
+                        <input type="search" id="searchInput" placeholder="Cari menu, misalnya Stock, Reject, atau Produksi" autocomplete="off">
+                        <span class="kbd" aria-hidden="true">/</span>
+                    </div>
+
+                    <div class="toolbar-actions">
+                        <div class="date-panel" role="group" aria-label="Rentang tanggal laporan">
+                            <span class="label"><svg class="icon"><use href="#i-calendar"/></svg>Laporan</span>
+                            <input type="date" id="fromDate" aria-label="Tanggal awal">
+                            <span class="date-sep">s/d</span>
+                            <input type="date" id="toDate" aria-label="Tanggal akhir">
+                            <div class="chip-row">
+                                <button class="chip" type="button" data-range="today">Hari ini</button>
+                                <button class="chip" type="button" data-range="week">7 hari</button>
+                                <button class="chip" type="button" data-range="month">Bulan ini</button>
+                            </div>
+                        </div>
+                        <button class="btn-primary" id="openPinnedBtn" type="button">
+                            <svg class="icon"><use href="#i-rocket"/></svg>
+                            Buka semua favorit
+                        </button>
+                    </div>
+                </section>
+
+                <div id="workspaceContainer" aria-live="polite"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Dialog konfirmasi -->
+    <dialog id="confirmDialog" aria-labelledby="dlgTitle">
+        <div class="dialog-body">
+            <h2 id="dlgTitle">Buka menu favorit</h2>
+            <p id="dlgText"></p>
+            <ul class="dialog-list" id="dlgList"></ul>
+        </div>
+        <p class="dialog-hint">Jika hanya sebagian tab yang terbuka, izinkan pop-up untuk situs ini di browser.</p>
+        <div class="dialog-actions">
+            <button class="btn-ghost" id="dlgCancel" type="button">Batal</button>
+            <button class="btn-primary" id="dlgOk" type="button">Buka semua tab</button>
+        </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+        /* =====================================================
+           DATA
+           ===================================================== */
+        const SYSTEMS = [
+            { key: 'POSNext',   label: 'POSNext',   note: 'Office Hand', color: 'var(--sys-posnext)' },
+            { key: 'ERPNext',   label: 'ERPNext',   note: 'Office Hand', color: 'var(--sys-erpnext)' },
+            { key: 'GUDANGAPP', label: 'GudangApp', note: 'Office Hand', color: 'var(--sys-gudang)'  },
+            { key: 'ROPI POS',  label: 'ROPI POS',  note: 'Outlet',      color: 'var(--sys-ropipos)' }
+        ];
+
+        const menuData = [
+            // POSNext
+            { id: 'pn-1',  system: 'POSNext', category: 'Overview > Sales Report', title: 'Product Sales Report', baseUrl: 'https://ropi.co.id/desk/posnext/query-report/POS%20Product%20Sales%20Report', hasDateParam: true },
+            { id: 'pn-2',  system: 'POSNext', category: 'Stock & Purchasing > Stock', title: 'Item', url: 'https://ropi.co.id/desk/stock-and-purchasing/item' },
+            { id: 'pn-3',  system: 'POSNext', category: 'Stock & Purchasing > Stock', title: 'Stock Reconciliation', url: 'https://ropi.co.id/desk/stock-and-purchasing/stock-reconciliation' },
+            { id: 'pn-4',  system: 'POSNext', category: 'Stock & Purchasing', title: 'Purchase Order', url: 'https://ropi.co.id/desk/stock-and-purchasing/purchase-order' },
+            { id: 'pn-5',  system: 'POSNext', category: 'Stock & Purchasing', title: 'Purchase Receipt', url: 'https://ropi.co.id/desk/stock-and-purchasing/purchase-receipt' },
+            { id: 'pn-6',  system: 'POSNext', category: 'Production', title: 'Production Recipe', url: 'https://ropi.co.id/desk/pos-production/pos-production-recipe' },
+            { id: 'pn-7',  system: 'POSNext', category: 'Production', title: 'Production Log', url: 'https://ropi.co.id/desk/pos-production/pos-production-log' },
+            { id: 'pn-8',  system: 'POSNext', category: 'Reject', title: 'Reject Request', url: 'https://ropi.co.id/desk/reject/pos-reject-request' },
+            { id: 'pn-9',  system: 'POSNext', category: 'Reject', title: 'Reject Gallery', url: 'https://ropi.co.id/desk/reject/reject-gallery' },
+            { id: 'pn-10', system: 'POSNext', category: 'Reject', title: 'Reject Report', baseUrl: 'https://ropi.co.id/desk/reject/query-report/POS%20Reject%20Report', extraParams: '&view=Per+Request', hasDateParam: true },
+
+            // ERPNext
+            { id: 'en-1', system: 'ERPNext', category: 'Stock', title: 'Stock Reconciliation (ERPNext)', url: 'https://ropi.co.id/desk/stock/stock-reconciliation' },
+            { id: 'en-2', system: 'ERPNext', category: 'Stock', title: 'Purchase Receipt (ERPNext)', url: 'https://ropi.co.id/desk/stock/purchase-receipt' },
+            { id: 'en-3', system: 'ERPNext', category: 'Stock', title: 'Delivery Note (Juara Roti)', url: 'https://ropi.co.id/desk/stock/delivery-note?customer=PT.+JUARA+ROTI+INDONESIA&_assign=%5B%22like%22%2C%22%25daffahanifafhh%40gmail.com%25%22%5D' },
+            { id: 'en-4', system: 'ERPNext', category: 'Stock > Reports', title: 'Stock Ledger', baseUrl: 'https://ropi.co.id/desk/stock/query-report/Stock%20Ledger?company=PT.+JUARA+ROTI+INDONESIA', extraParams: '&valuation_field_type=Currency', hasDateParam: true },
+            { id: 'en-5', system: 'ERPNext', category: 'Stock > Reports', title: 'Stock Balance', baseUrl: 'https://ropi.co.id/desk/stock/query-report/Stock%20Balance', extraParams: '&valuation_field_type=Currency&include_zero_stock_items=1', hasDateParam: true },
+
+            // GudangApp
+            { id: 'ga-1', system: 'GUDANGAPP', category: 'Office Hand', title: 'Inventory Report', url: 'https://ropi.co.id/gudang/inventory' },
+
+            // ROPI POS
+            { id: 'rp-1',  system: 'ROPI POS', category: 'Manajemen > Penjualan', title: 'Kode Refund', url: 'https://ropi.co.id/pos/refund-code' },
+            { id: 'rp-2',  system: 'ROPI POS', category: 'Manajemen > Laporan', title: 'Laporan Inventaris', url: 'https://ropi.co.id/pos/report-inventory' },
+            { id: 'rp-3',  system: 'ROPI POS', category: 'Manajemen > Laporan', title: 'Prediksi Stok', url: 'https://ropi.co.id/pos/report-forecast' },
+            { id: 'rp-4',  system: 'ROPI POS', category: 'Manajemen > Barang & Operasional', title: 'Produk', url: 'https://ropi.co.id/pos/products' },
+            { id: 'rp-5',  system: 'ROPI POS', category: 'Manajemen > Barang & Operasional', title: 'Stock Opname', url: 'https://ropi.co.id/pos/stock-opname' },
+            { id: 'rp-6',  system: 'ROPI POS', category: 'Manajemen > Barang & Operasional', title: 'Produksi', url: 'https://ropi.co.id/pos/production' },
+            { id: 'rp-7',  system: 'ROPI POS', category: 'Manajemen > Barang & Operasional', title: 'Permintaan Reject', url: 'https://ropi.co.id/pos/reject-request' },
+            { id: 'rp-8',  system: 'ROPI POS', category: 'Manajemen > Jual-Beli Outlet', title: 'Permintaan & Penerimaan', url: 'https://ropi.co.id/pos/transfer-request' },
+            { id: 'rp-9',  system: 'ROPI POS', category: 'Manajemen > Jual-Beli Outlet', title: 'Pengiriman', url: 'https://ropi.co.id/pos/transfer-shipment' },
+            { id: 'rp-10', system: 'ROPI POS', category: 'Manajemen > Beli Lokal', title: 'Pengeluaran', url: 'https://ropi.co.id/pos/spend' }
+        ];
+
+        /* =====================================================
+           STATE & HELPERS
+           ===================================================== */
+        const DEFAULT_PINS = ['pn-3', 'en-1', 'rp-5', 'ga-1'];
+        const PIN_KEY = 'erp_pinned_menus';
+        const THEME_KEY = 'erp_theme';
+
+        let currentFilter = 'ALL';
+        let pinnedIds = loadPins();
+
+        const $ = (id) => document.getElementById(id);
+
+        function loadPins() {
+            try {
+                const raw = localStorage.getItem(PIN_KEY);
+                if (raw === null) return [...DEFAULT_PINS];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [...DEFAULT_PINS];
+            } catch (e) {
+                return [...DEFAULT_PINS];
+            }
+        }
+
+        function savePins() {
+            try { localStorage.setItem(PIN_KEY, JSON.stringify(pinnedIds)); } catch (e) { /* abaikan */ }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function formatDateLocal(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function prettyDate(iso) {
+            if (!iso) return '-';
+            const [y, m, d] = iso.split('-').map(Number);
+            return new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function prettyCategory(cat) {
+            return escapeHtml(cat).replace(/ &gt; /g, ' › ');
+        }
+
+        function buildDynamicUrl(item) {
+            if (!item.hasDateParam) return item.url;
+            const from = $('fromDate').value;
+            const to = $('toDate').value;
+            const sep = item.baseUrl.includes('?') ? '&' : '?';
+            return `${item.baseUrl}${sep}from_date=${from}&to_date=${to}${item.extraParams || ''}`;
+        }
+
+        function systemOf(key) {
+            return SYSTEMS.find(s => s.key === key);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const el = $('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        /* =====================================================
+           TANGGAL
+           ===================================================== */
+        function setRange(kind) {
+            const today = new Date();
+            let from = new Date(today);
+            if (kind === 'week') from.setDate(today.getDate() - 6);
+            if (kind === 'month') from = new Date(today.getFullYear(), today.getMonth(), 1);
+            $('fromDate').value = formatDateLocal(from);
+            $('toDate').value = formatDateLocal(today);
+            renderWorkspace();
+        }
+
+        function onFromChange() {
+            if ($('toDate').value && $('fromDate').value > $('toDate').value) {
+                $('toDate').value = $('fromDate').value;
+            }
+            renderWorkspace();
+        }
+
+        function onToChange() {
+            if ($('fromDate').value && $('toDate').value < $('fromDate').value) {
+                $('fromDate').value = $('toDate').value;
+            }
+            renderWorkspace();
+        }
+
+        /* =====================================================
+           NAVIGASI
+           ===================================================== */
+        function renderNav() {
+            const countOf = (key) => menuData.filter(i => i.system === key).length;
+
+            const navBtn = (filter, label, count, dot) => `
+                <button class="nav-btn" type="button" data-filter="${escapeHtml(filter)}" aria-current="${currentFilter === filter}">
+                    ${dot ? `<span class="nav-dot" style="background:${dot}"></span>` : ''}
+                    <span class="nav-label">${escapeHtml(label)}</span>
+                    <span class="nav-count">${count}</span>
+                </button>`;
+
+            $('nav').innerHTML = `
+                <div class="nav-group">
+                    <div class="nav-title">Tampilan</div>
+                    ${navBtn('ALL', 'Semua menu', menuData.length)}
+                    ${navBtn('PINNED', 'Favorit', pinnedIds.filter(id => menuData.some(m => m.id === id)).length)}
+                </div>
+                <div class="nav-group">
+                    <div class="nav-title">Sistem</div>
+                    ${SYSTEMS.map(s => navBtn(s.key, s.label, countOf(s.key), s.color)).join('')}
+                </div>`;
+        }
+
+        function updateHeader() {
+            let title = 'Semua menu';
+            let desc = 'Akses cepat ke seluruh sistem operasional.';
+            if (currentFilter === 'PINNED') {
+                title = 'Favorit';
+                desc = 'Menu yang paling sering Anda gunakan.';
+            } else if (currentFilter !== 'ALL') {
+                const s = systemOf(currentFilter);
+                title = s.label;
+                desc = `Menu ${s.label}${s.note ? ' (' + s.note + ')' : ''}.`;
+            }
+            $('pageTitle').textContent = title;
+            $('pageDesc').textContent = desc;
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            closeSidebar();
+            renderWorkspace();
+        }
+
+        /* =====================================================
+           RENDER
+           ===================================================== */
+        function renderCard(item, sys, fromDate, toDate) {
+            const isPinned = pinnedIds.includes(item.id);
+            const url = buildDynamicUrl(item);
+            const meta = item.hasDateParam
+                ? `<div class="card-meta"><svg class="icon"><use href="#i-calendar"/></svg>${escapeHtml(prettyDate(fromDate))} – ${escapeHtml(prettyDate(toDate))}</div>`
+                : '<div class="card-meta"></div>';
+
+            return `
+                <article class="card" style="--sys:${sys.color}">
+                    <div class="card-category">${prettyCategory(item.category)}</div>
+                    <a class="card-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a>
+                    ${meta}
+                    <svg class="icon card-open" aria-hidden="true"><use href="#i-external"/></svg>
+                    <button class="pin-btn" type="button" data-pin="${escapeHtml(item.id)}"
+                            aria-pressed="${isPinned}"
+                            aria-label="${isPinned ? 'Hapus dari favorit' : 'Tambahkan ke favorit'}: ${escapeHtml(item.title)}"
+                            title="${isPinned ? 'Hapus dari favorit' : 'Tambahkan ke favorit'}">
+                        <svg class="icon"><use href="#i-star"/></svg>
+                    </button>
+                </article>`;
+        }
+
+        function renderEmpty(query) {
+            if (currentFilter === 'PINNED' && !query) {
+                return `
+                    <div class="empty">
+                        <svg class="icon"><use href="#i-star"/></svg>
+                        <strong>Belum ada menu favorit</strong>
+                        <span>Klik ikon bintang pada kartu menu untuk menyimpannya di sini, lalu buka semuanya sekaligus.</span>
+                        <button type="button" data-filter="ALL">Lihat semua menu</button>
+                    </div>`;
+            }
+            return `
+                <div class="empty">
+                    <svg class="icon"><use href="#i-search"/></svg>
+                    <strong>Menu tidak ditemukan</strong>
+                    <span>${query ? `Tidak ada hasil untuk “${escapeHtml(query)}”. Coba kata kunci lain.` : 'Tidak ada menu pada tampilan ini.'}</span>
+                    ${query ? '<button type="button" id="clearSearchBtn">Hapus pencarian</button>' : ''}
+                </div>`;
+        }
+
+        function renderWorkspace() {
+            const rawQuery = $('searchInput').value.trim();
+            const query = rawQuery.toLowerCase();
+            const fromDate = $('fromDate').value;
+            const toDate = $('toDate').value;
+            const container = $('workspaceContainer');
+
+            renderNav();
+            updateHeader();
+
+            const filtered = menuData.filter(item => {
+                const hay = `${item.title} ${item.category} ${item.system}`.toLowerCase();
+                if (query && !hay.includes(query)) return false;
+                if (currentFilter === 'ALL') return true;
+                if (currentFilter === 'PINNED') return pinnedIds.includes(item.id);
+                return item.system === currentFilter;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = renderEmpty(rawQuery);
+                return;
+            }
+
+            container.innerHTML = SYSTEMS.map(sys => {
+                const items = filtered.filter(i => i.system === sys.key);
+                if (items.length === 0) return '';
+                return `
+                    <section class="section" aria-label="${escapeHtml(sys.label)}">
+                        <div class="section-head">
+                            <span class="section-dot" style="background:${sys.color}"></span>
+                            <h2 class="section-title">${escapeHtml(sys.label)}</h2>
+                            ${sys.note ? `<span class="section-note">${escapeHtml(sys.note)}</span>` : ''}
+                            <span class="section-count">${items.length} menu</span>
+                        </div>
+                        <div class="grid">
+                            ${items.map(i => renderCard(i, sys, fromDate, toDate)).join('')}
+                        </div>
+                    </section>`;
+            }).join('');
+        }
+
+        /* =====================================================
+           AKSI
+           ===================================================== */
+        function togglePin(id) {
+            const item = menuData.find(m => m.id === id);
+            if (pinnedIds.includes(id)) {
+                pinnedIds = pinnedIds.filter(x => x !== id);
+                showToast(`Dihapus dari favorit: ${item ? item.title : ''}`);
+            } else {
+                pinnedIds.push(id);
+                showToast(`Ditambahkan ke favorit: ${item ? item.title : ''}`);
+            }
+            savePins();
+            renderWorkspace();
+        }
+
+        let pendingOpen = [];
+
+        function openAllPinned() {
+            const items = menuData.filter(i => pinnedIds.includes(i.id));
+            if (items.length === 0) {
+                showToast('Belum ada favorit. Klik ikon bintang pada kartu menu.');
+                return;
+            }
+            pendingOpen = items;
+            $('dlgText').textContent = `${items.length} menu akan dibuka di tab baru.`;
+            $('dlgList').innerHTML = items.map(i => {
+                const sys = systemOf(i.system);
+                return `<li><span class="nav-dot" style="background:${sys.color}"></span>${escapeHtml(i.title)}</li>`;
+            }).join('');
+            const dlg = $('confirmDialog');
+            if (typeof dlg.showModal === 'function') {
+                dlg.showModal();
+            } else if (confirm(`Buka ${items.length} tab menu favorit sekaligus?`)) {
+                confirmOpen();
+            }
+        }
+
+        function confirmOpen() {
+            const dlg = $('confirmDialog');
+            if (dlg.open) dlg.close();
+            pendingOpen.forEach(item => window.open(buildDynamicUrl(item), '_blank', 'noopener'));
+            pendingOpen = [];
+        }
+
+        /* Sidebar mobile */
+        function openSidebar() { document.body.classList.add('nav-open'); }
+        function closeSidebar() { document.body.classList.remove('nav-open'); }
+
+        /* Tema */
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            $('themeLabel').textContent = theme === 'dark' ? 'Mode terang' : 'Mode gelap';
+            $('themeIcon').innerHTML = `<use href="#${theme === 'dark' ? 'i-sun' : 'i-moon'}"/>`;
+        }
+
+        function initTheme() {
+            let theme = null;
+            try { theme = localStorage.getItem(THEME_KEY); } catch (e) { /* abaikan */ }
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            applyTheme(theme);
+        }
+
+        function toggleTheme() {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* abaikan */ }
+        }
+
+        /* =====================================================
+           EVENT
+           ===================================================== */
+        let searchTimer;
+        $('searchInput').addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(renderWorkspace, 90);
+        });
+
+        $('fromDate').addEventListener('change', onFromChange);
+        $('toDate').addEventListener('change', onToChange);
+
+        document.querySelectorAll('[data-range]').forEach(btn => {
+            btn.addEventListener('click', () => setRange(btn.dataset.range));
+        });
+
+        $('openPinnedBtn').addEventListener('click', openAllPinned);
+        $('dlgOk').addEventListener('click', confirmOpen);
+        $('dlgCancel').addEventListener('click', () => $('confirmDialog').close());
+        $('themeBtn').addEventListener('click', toggleTheme);
+        $('menuToggle').addEventListener('click', openSidebar);
+        $('scrim').addEventListener('click', closeSidebar);
+
+        // Delegasi klik untuk elemen yang dirender ulang
+        document.addEventListener('click', (e) => {
+            const pin = e.target.closest('[data-pin]');
+            if (pin) { togglePin(pin.dataset.pin); return; }
+
+            const filterBtn = e.target.closest('[data-filter]');
+            if (filterBtn) { setFilter(filterBtn.dataset.filter); return; }
+
+            if (e.target.closest('#clearSearchBtn')) {
+                $('searchInput').value = '';
+                renderWorkspace();
+                $('searchInput').focus();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const tag = document.activeElement ? document.activeElement.tagName : '';
+            const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+
+            if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                $('searchInput').focus();
+            }
+            if (e.key === 'Escape') {
+                if (document.activeElement === $('searchInput') && $('searchInput').value) {
+                    $('searchInput').value = '';
+                    renderWorkspace();
+                } else {
+                    closeSidebar();
+                }
+            }
+        });
+
+        /* =====================================================
+           INIT
+           ===================================================== */
+        initTheme();
+        setRange('month'); // isi tanggal (awal bulan s/d hari ini) lalu render
+    </script>
+</body>
+</html>
+
